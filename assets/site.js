@@ -4,14 +4,24 @@
   var root = document.documentElement;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Линия под шапкой появляется, как только страница прокручена
-  var header = document.querySelector(".header");
-  if (header) {
-    var syncHeader = function () {
-      header.classList.toggle("is-scrolled", window.scrollY > 4);
+  var track = document.querySelector(".rail__track");
+  if (track) {
+    var previous = document.querySelector('[data-rail="-1"]');
+    var next = document.querySelector('[data-rail="1"]');
+    var updateControls = function () {
+      previous.disabled = track.scrollLeft < 1;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
     };
-    window.addEventListener("scroll", syncHeader, { passive: true });
-    syncHeader();
+    [previous, next].forEach(function (button) {
+      button.addEventListener("click", function () {
+        var step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+        var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        track.scrollBy({ left: Number(button.dataset.rail) * step, behavior: calm ? "auto" : "smooth" });
+      });
+    });
+    track.addEventListener("scroll", updateControls, { passive: true });
+    window.addEventListener("resize", updateControls);
+    updateControls();
   }
 
   // Спокойное проявление разделов при прокрутке — один раз
